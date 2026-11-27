@@ -30,13 +30,21 @@ import org.junit.Test
 class RecyclerViewTest : BaseTest() {
     companion object {
         const val CUSTOM_TIMEOUT = "CUSTOM_TIMEOUT"
+        const val NOT_LOADED = "NOT_LOADED"
         val notExistItemMatcher = hasDescendant(withText("zxcbmzxmbc"))
     }
 
     private val setUpRule = SetUpRule().add(CUSTOM_TIMEOUT) {
         MyApplication.CONTACTS_LOADING_TIMEOUT_MS = 6_000L
+    }.add(NOT_LOADED) {
+        // The list must stay empty for the whole load timeout (5 s) of the test. The timeout starts
+        // counting only after the activity has launched, which takes about a second, so a 6 s loading
+        // ends right at the end of the waiting, on either side of it.
+        MyApplication.CONTACTS_LOADING_TIMEOUT_MS = 30_000L
     }
     private val tearDownRule = TearDownRule().add(CUSTOM_TIMEOUT) {
+        MyApplication.CONTACTS_LOADING_TIMEOUT_MS = 500L
+    }.add(NOT_LOADED) {
         MyApplication.CONTACTS_LOADING_TIMEOUT_MS = 500L
     }
 
@@ -141,8 +149,8 @@ class RecyclerViewTest : BaseTest() {
     }
 
     @Test
-    @SetUp(CUSTOM_TIMEOUT)
-    @TearDown(CUSTOM_TIMEOUT)
+    @SetUp(NOT_LOADED)
+    @TearDown(NOT_LOADED)
     fun defaultTimeoutOnItemWaiting() {
         AssertUtils.assertException { page.recycler.item(10).isDisplayed() }
     }
@@ -155,8 +163,8 @@ class RecyclerViewTest : BaseTest() {
     }
 
     @Test
-    @SetUp(CUSTOM_TIMEOUT)
-    @TearDown(CUSTOM_TIMEOUT)
+    @SetUp(NOT_LOADED)
+    @TearDown(NOT_LOADED)
     fun item_autoScroll_False_item_NotLoaded() {
         AssertUtils.assertException { page.recycler.item(10, false).isDisplayed() }
     }
@@ -183,8 +191,8 @@ class RecyclerViewTest : BaseTest() {
     }
 
     @Test
-    @SetUp(CUSTOM_TIMEOUT)
-    @TearDown(CUSTOM_TIMEOUT)
+    @SetUp(NOT_LOADED)
+    @TearDown(NOT_LOADED)
     fun itemMatcher_autoScroll_false() {
         AssertUtils.assertException {
             page.recycler.item(

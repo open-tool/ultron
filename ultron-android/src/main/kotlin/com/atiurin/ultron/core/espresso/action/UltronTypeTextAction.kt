@@ -77,6 +77,16 @@ class UltronTypeTextAction (
                 clickAction.perform(uiController, view)
             }
             uiController.loopMainThreadUntilIdle()
+            // Under load the tap can be delivered as a long press and leave the view without focus:
+            // the keys would go to whatever is focused instead. Fail before anything is typed, so
+            // that a repeated attempt starts from the same text.
+            if (!view.hasFocus()) {
+                throw PerformException.Builder()
+                    .withActionDescription(this.description)
+                    .withViewDescription(HumanReadables.describe(view))
+                    .withCause(RuntimeException("View did not take focus after the tap, text is not typed: $stringToBeTyped"))
+                    .build()
+            }
         }
 
         try {
