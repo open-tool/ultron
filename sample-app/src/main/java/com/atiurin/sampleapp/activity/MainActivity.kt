@@ -87,6 +87,11 @@ class MainActivity : AppCompatActivity(), NavigationView.OnNavigationItemSelecte
         contactsPresenter.getAllContacts()
     }
 
+    override fun onDestroy() {
+        contactsPresenter.cancel()
+        super.onDestroy()
+    }
+
     override fun onBackPressed() {
         val drawerLayout: DrawerLayout = findViewById(com.atiurin.sampleapp.R.id.drawer_layout)
         if (drawerLayout.isDrawerOpen(GravityCompat.START)) {

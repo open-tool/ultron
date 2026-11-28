@@ -12,6 +12,8 @@ import android.widget.TextView
 import android.widget.Toast
 import androidx.appcompat.app.AppCompatActivity
 import androidx.appcompat.widget.Toolbar
+import androidx.core.view.ViewCompat
+import androidx.core.view.WindowInsetsCompat
 import androidx.recyclerview.widget.LinearLayoutManager
 import androidx.recyclerview.widget.RecyclerView
 import com.atiurin.sampleapp.R
@@ -32,9 +34,18 @@ class ChatActivity : AppCompatActivity(){
     private lateinit var contact: Contact
     private val onItemClickListener: View.OnClickListener? = null
     override fun onCreate(savedInstanceState: Bundle?) {
-//        enableEdgeToEdge()
         super.onCreate(savedInstanceState)
         setContentView(R.layout.activity_chat)
+        // targetSdk 35 draws the window edge-to-edge on Android 15+, and the window is no longer resized
+        // for the keyboard: without these insets the message panel sits under the keyboard and the
+        // navigation bar, where a tap on the send button goes to the system instead of the app.
+        ViewCompat.setOnApplyWindowInsetsListener(findViewById(R.id.chat_root)) { view, insets ->
+            val bars = insets.getInsets(
+                WindowInsetsCompat.Type.systemBars() or WindowInsetsCompat.Type.displayCutout() or WindowInsetsCompat.Type.ime()
+            )
+            view.setPadding(bars.left, bars.top, bars.right, bars.bottom)
+            WindowInsetsCompat.CONSUMED
+        }
         val context = this
         //TOOLBAR
         val toolbar: Toolbar = findViewById(R.id.toolbar)
